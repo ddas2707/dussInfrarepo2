@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import path from "path";
 import { writeFile } from "fs/promises";
 
-export const POST = async (req, res) => {
+export const POST = async (req) => {
     console.log(req);
     const formData = await req.formData();
 
-    const file = formData.get("file");
+    const file = formData.get("myfile");
     if (!file) {
         return NextResponse.json({ error: "No files received." }, { status: 400 });
     }
