@@ -1,37 +1,40 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
 export default function Home() {
   const [image, setImage] = useState([]);
   const [gallery, setGallery] = useState([]);
 
+  useEffect(() => {
+    const fetchGallery = async () => {
+      let res = await fetch("/api/gallery");
+      let data = await res.json();
+      setGallery(data.images || []);
+    };
+    fetchGallery();
+  }, []);
+
   const handleImageUpload = async (e) => {
     e.preventDefault();
 
     if (!image.length) {
-      alert("Please select an image first");
+      alert("Please select an image");
       return;
     }
 
     const fd = new FormData();
-    fd.append("myfile", image[0]); // ✅ matches backend "myfile"
+    fd.append("myfile", image[0]);
 
-    try {
-      let res = await fetch("/api/upload", {
-        method: "POST",
-        body: fd,
-      });
+    let res = await fetch("/api/upload", {
+      method: "POST",
+      body: fd,
+    });
 
-      const data = await res.json();
-      console.log("Upload response:", data);
+    let data = await res.json();
 
-      if (res.ok) {
-        // ✅ add new image to gallery
-        setGallery((prev) => [...prev, data.src]);
-      }
-    } catch (err) {
-      console.error("Upload error:", err);
+    if (res.ok) {
+      setGallery((prev) => [...prev, data.src]);
     }
   };
 
@@ -57,20 +60,18 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ✅ Gallery Section */}
-      <div className="bg-blue-300 w-full min-h-screen flex flex-col items-center justify-start text-4xl font-bold text-white p-6 gap-6">
-        Gallery
+      <div className="bg-blue-300 w-full h-screen flex flex-col items-center p-6">
+        <h2 className="text-4xl font-bold text-white mb-6">Gallery</h2>
         <div className="flex flex-wrap gap-4 justify-center">
           {gallery.map((src, idx) => (
-            <div key={idx} className="bg-white p-2 rounded-xl shadow">
-              <Image
-                src={src}
-                alt={`Uploaded ${idx}`}
-                width={200}
-                height={200}
-                className="rounded-lg"
-              />
-            </div>
+            <Image
+              key={idx}
+              src={src}
+              alt={`Uploaded ${idx}`}
+              width={200}
+              height={200}
+              className="rounded-lg"
+            />
           ))}
         </div>
       </div>

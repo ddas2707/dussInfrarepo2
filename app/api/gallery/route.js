@@ -1,18 +1,17 @@
-// src/app/api/gallery/route.js
-import fs from "fs";
-import path from "path";
 import { NextResponse } from "next/server";
-
-export async function GET() {
+import path from "path";
+import fs from "fs";
+export const GET = async () => {
     try {
-        const uploadsDir = path.join(process.cwd(), "public/uploads");
-        const files = fs.readdirSync(uploadsDir);
-
-        // return file URLs
+        const uploadDir = path.join(process.cwd(), "public/uploads");
+        if (!fs.existsSync(uploadDir)) {
+            return NextResponse.json({ images: [] });
+        }
+        const files = fs.readdirSync(uploadDir);
         const images = files.map((file) => `/uploads/${file}`);
-
-        return NextResponse.json({ success: true, images });
+        return NextResponse.json({ images });
     } catch (err) {
-        return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+        console.error("Error loading gallery:", err);
+        return NextResponse.json({ error: "Failed to load images" }, { status: 500 });
     }
-}
+};
